@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freedom Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090e1a;color:#f3f6ff;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:20px 5%;background:#111c2f;
+ display:flex;justify-content:space-between;
+ border-bottom:1px solid #293a57
+}
+.logo{font-size:23px;font-weight:bold}
+.logo span{color:#80a2ff}
+.layout{display:flex;min-height:90vh}
+aside{
+ width:220px;padding:20px;
+ background:#101a2b
+}
+nav button{
+ display:block;width:100%;margin:5px 0;
+ text-align:left
+}
+button{
+ background:#192943;color:white;
+ border:1px solid #344663;
+ border-radius:9px;padding:12px;
+ cursor:pointer
+}
+button:hover{border-color:#80a2ff}
+main{padding:35px;flex:1;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:38px}
+input,select,textarea{
+ background:#101b2d;color:white;
+ border:1px solid #344663;
+ border-radius:9px;padding:13px;
+}
+.search{display:flex;gap:10px;margin:25px 0}
+.search input{flex:1;min-width:0}
+.primary{background:#80a2ff;color:#071020;font-weight:bold}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin-top:20px
+}
+.tile{
+ background:#14233a;border:1px solid #344663;
+ border-radius:13px;padding:20px;
+ text-align:left;min-height:115px
+}
+.tile b{display:block;margin:10px 0}
+.tile small{color:#aab8ce}
+iframe{width:100%;height:65vh;border:0;background:white}
+textarea{width:100%;min-height:220px}
+.muted{color:#aab8ce}
+@media(max-width:750px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow:auto}
+ nav button{white-space:nowrap}
+ main{padding:20px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ h1{font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">FREEDOM <span>HUB</span></div>
+ <span>YOUR WEB PORTAL</span>
+</header>
+
+<div class="layout">
+<aside>
+<nav>
+ <button onclick="show('home')">🏠 Home</button>
+ <button onclick="show('search')">🔎 Search</button>
+ <button onclick="show('browser')">🌐 Browser</button>
+ <button onclick="show('apps')">📱 Apps</button>
+ <button onclick="show('games')">🎮 Games</button>
+ <button onclick="show('notes')">📝 Notes</button>
+ <button onclick="show('tasks')">✅ Tasks</button>
+</nav>
+</aside>
+
+<main>
+
+<section id="home" class="page active">
+<h1>Welcome to Freedom Hub</h1>
+<p class="muted">Your internet. Your apps. Your workspace.</p>
+
+<form class="search" onsubmit="homeSearch(event)">
+<input id="homeQuery" placeholder="Search anything..." required>
+<button class="primary">Search</button>
+</form>
+
+<div class="grid">
+<button class="tile" onclick="show('search')">🔎<b>Web Search</b><small>Search the internet</small></button>
+<button class="tile" onclick="show('apps')">📱<b>App Finder</b><small>Find applications</small></button>
+<button class="tile" onclick="show('browser')">🌐<b>Web Browser</b><small>Open websites</small></button>
+<button class="tile" onclick="show('games')">🎮<b>Games</b><small>Find games</small></button>
+<button class="tile" onclick="show('notes')">📝<b>Notes</b><small>Save your notes</small></button>
+<button class="tile" onclick="show('tasks')">✅<b>Tasks</b><small>Manage your tasks</small></button>
+</div>
+</section>
+
+<section id="search" class="page">
+<h1>Search Engine</h1>
+<form class="search" onsubmit="searchWeb(event)">
+<input id="query" placeholder="Search the web..." required>
+<select id="engine">
+<option value="google">Google</option>
+<option value="duck">DuckDuckGo</option>
+<option value="bing">Bing</option>
+<option value="brave">Brave</option>
+</select>
+<select id="type">
+<option value="web">Web</option>
+<option value="apps">Apps</option>
+<option value="images">Images</option>
+<option value="videos">Videos</option>
+<option value="news">News</option>
+</select>
+<button class="primary">Search</button>
+</form>
+<p class="muted">Search results open from your selected live search provider.</p>
+</section>
+
+<section id="browser" class="page">
+<h1>Web Browser</h1>
+<div class="search">
+<input id="url" placeholder="Enter website address">
+<button onclick="openWebsite()">Open</button>
+<button onclick="newTab()">New Tab</button>
+</div>
+<iframe id="frame" title="Website viewer"
+sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+<p class="muted">Some websites block iframe viewing. Use New Tab for those websites.</p>
+</section>
+
+<section id="apps" class="page">
+<h1>App Finder</h1>
+<form class="search" onsubmit="findApp(event)">
+<input id="appQuery" placeholder="Search for an app..." required>
+<button class="primary">Find App</button>
+</form>
+<div class="grid" id="appGrid"></div>
+</section>
+
+<section id="games" class="page">
+<h1>Games</h1>
+<div class="grid" id="gameGrid"></div>
+</section>
+
+<section id="notes" class="page">
+<h1>My Notes</h1>
+<textarea id="notesText" placeholder="Write your notes..."></textarea>
+<br><br>
+<button class="primary" onclick="saveNotes()">Save Notes</button>
+</section>
+
+<section id="tasks" class="page">
+<h1>My Tasks</h1>
+<div class="search">
+<input id="taskInput" placeholder="Add a task...">
+<button onclick="addTask()">Add</button>
+</div>
+<div id="taskList"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+function show(id){
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+ document.getElementById(id).classList.add('active');
+}
+
+const searchBases={
+ google:{
+  web:'https://www.google.com/search?q=',
+  apps:'https://www.google.com/search?q=',
+  images:'https://www.google.com/search?tbm=isch&q=',
+  videos:'https://www.google.com/search?tbm=vid&q=',
+  news:'https://www.google.com/search?tbm=nws&q='
+ },
+ duck:{
+  web:'https://duckduckgo.com/?q=',
+  apps:'https://duckduckgo.com/?q=',
+  images:'https://duckduckgo.com/?q=',
+  videos:'https://duckduckgo.com/?q=',
+  news:'https://duckduckgo.com/?q='
+ },
+ bing:{
+  web:'https://www.bing.com/search?q=',
+  apps:'https://www.bing.com/search?q=',
+  images:'https://www.bing.com/images/search?q=',
+  videos:'https://www.bing.com/videos/search?q=',
+  news:'https://www.bing.com/news/search?q='
+ },
+ brave:{
+  web:'https://search.brave.com/search?q=',
+  apps:'https://search.brave.com/search?q=',
+  images:'https://search.brave.com/images?q=',
+  videos:'https://search.brave.com/videos?q=',
+  news:'https://search.brave.com/news?q='
+ }
+};
+
+function searchWeb(e){
+ e.preventDefault();
+ let q=document.getElementById('query').value;
+ let engine=document.getElementById('engine').value;
+ let type=document.getElementById('type').value;
+ if(type==='apps')q+=' official app website';
+ window.open(searchBases[engine][type]+encodeURIComponent(q),'_blank','noopener');
+}
+
+function homeSearch(e){
+ e.preventDefault();
+ document.getElementById('query').value=
+ document.getElementById('homeQuery').value;
+ show('search');
+ document.getElementById('query').focus();
+}
+
+function cleanUrl(value){
+ let v=value.trim();
+ if(!/^https?:\/\//i.test(v))v='https://'+v;
+ try{
+  let u=new URL(v);
+  return ['https:','http:'].includes(u.protocol)?u.href:null;
+ }catch{return null}
+}
+
+function openWebsite(){
+ let u=cleanUrl(document.getElementById('url').value);
+ if(!u)return alert('Enter a valid URL');
+ document.getElementById('frame').src=u;
+}
+
+function newTab(){
+ let u=cleanUrl(document.getElementById('url').value);
+ if(!u)return alert('Enter a valid URL');
+ window.open(u,'_blank','noopener');
+}
+
+function findApp(e){
+ e.preventDefault();
+ let q=document.getElementById('appQuery').value;
+ window.open(
+  'https://www.google.com/search?q='+encodeURIComponent(q+' official app'),
+  '_blank','noopener'
+ );
+}
+
+const apps=[
+ ['Roblox','https://www.roblox.com','🎮'],
+ ['Discord','https://discord.com','💬'],
+ ['Spotify','https://open.spotify.com','🎵'],
+ ['YouTube','https://youtube.com','▶️'],
+ ['Fortnite','https://www.fortnite.com','🕹️'],
+ ['Twitch','https://twitch.tv','🟣'],
+ ['Epic Games','https://store.epicgames.com','🎯'],
+ ['Canva','https://canva.com','🎨']
+];
+
+function makeTiles(id,items){
+ document.getElementById(id).innerHTML=items.map(a=>
+ `<button class="tile" onclick="window.open('${a[1]}','_blank','noopener')">
+ ${a[2]}<b>${a[0]}</b></button>`
+ ).join('');
+}
+
+makeTiles('appGrid',apps);
+makeTiles('gameGrid',apps.filter(a=>
+ ['Roblox','Fortnite','Epic Games'].includes(a[0])
+));
+
+const notes=document.getElementById('notesText');
+notes.value=localStorage.getItem('freedomNotes')||'';
+
+function saveNotes(){
+ localStorage.setItem('freedomNotes',notes.value);
+ alert('Notes saved');
+}
+
+let tasks=JSON.parse(localStorage.getItem('freedomTasks')||'[]');
+
+function renderTasks(){
+ document.getElementById('taskList').innerHTML=tasks.map((t,i)=>
+ `<p><input type="checkbox" ${t.done?'checked':''}
+ onchange="toggleTask(${i})">
+ ${t.text}
+ <button onclick="deleteTask(${i})">Delete</button></p>`
+ ).join('');
+ localStorage.setItem('freedomTasks',JSON.stringify(tasks));
+}
+
+function addTask(){
+ let input=document.getElementById('taskInput');
+ if(!input.value.trim())return;
+ tasks.push({text:input.value,done:false});
+ input.value='';
+ renderTasks();
+}
+
+function toggleTask(i){
+ tasks[i].done=!tasks[i].done;
+ renderTasks();
+}
+
+function deleteTask(i){
+ tasks.splice(i,1);
+ renderTasks();
+}
+
+renderTasks();
+</script>
+</body>
+</html>
